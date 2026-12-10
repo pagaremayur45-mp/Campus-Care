@@ -1,0 +1,18 @@
+CREATE DATABASE IF NOT EXISTS campus_care CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE campus_care;
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS feedback; DROP TABLE IF EXISTS notifications; DROP TABLE IF EXISTS complaint_updates; DROP TABLE IF EXISTS complaints; DROP TABLE IF EXISTS users; DROP TABLE IF EXISTS departments;
+SET FOREIGN_KEY_CHECKS=1;
+CREATE TABLE departments(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL UNIQUE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120) NOT NULL,email VARCHAR(190) NOT NULL UNIQUE,roll_no VARCHAR(60) NULL UNIQUE,department_id INT NULL,password VARCHAR(255) NOT NULL,role ENUM('student','admin','staff') NOT NULL DEFAULT 'student',status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',last_login DATETIME NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(department_id) REFERENCES departments(id) ON DELETE SET NULL) ENGINE=InnoDB;
+CREATE TABLE complaints(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,subject VARCHAR(160) NOT NULL,description TEXT NOT NULL,category VARCHAR(80) NOT NULL DEFAULT 'General',priority ENUM('Low','Medium','High','Urgent') DEFAULT 'Medium',status ENUM('Submitted','Under Review','Assigned','In Progress','Resolved','Rejected','Reopened') DEFAULT 'Submitted',is_anonymous TINYINT(1) DEFAULT 0,department_id INT NULL,assigned_to INT NULL,attachment VARCHAR(255) NULL,resolution_note TEXT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,resolved_at DATETIME NULL,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(department_id) REFERENCES departments(id) ON DELETE SET NULL,FOREIGN KEY(assigned_to) REFERENCES users(id) ON DELETE SET NULL,INDEX(status),INDEX(category)) ENGINE=InnoDB;
+CREATE TABLE complaint_updates(id INT AUTO_INCREMENT PRIMARY KEY,complaint_id INT NOT NULL,updated_by INT NULL,status VARCHAR(40) NOT NULL,note TEXT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB;
+CREATE TABLE notifications(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,title VARCHAR(150) NOT NULL,message TEXT NOT NULL,link VARCHAR(255) DEFAULT 'dashboard.php',is_read TINYINT(1) DEFAULT 0,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB;
+CREATE TABLE feedback(id INT AUTO_INCREMENT PRIMARY KEY,complaint_id INT NOT NULL,user_id INT NOT NULL,rating TINYINT NOT NULL,comment TEXT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY unique_feedback(complaint_id),FOREIGN KEY(complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE) ENGINE=InnoDB;
+INSERT INTO departments(name) VALUES('IT & Technology'),('Infrastructure'),('Library'),('Examination'),('Fees & Accounts'),('Student Affairs'),('Housekeeping');
+-- Demo password for all three accounts is: password
+INSERT INTO users(name,email,password,role) VALUES
+('Campus Administrator','admin@campus.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','admin'),
+('IT Support Staff','staff@campus.com','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','staff'),
+('Demo Student','student@campus.com',' $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','student');
+UPDATE users SET password='$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi' WHERE email='student@campus.com';

@@ -1,0 +1,1 @@
+</div><footer class="app-footer">© <?=date('Y')?> Campus Care · Student Grievance Management System RIDDHI SOHAM KSHITIJ MAYUR</footer></main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="assets/app.js"></script></body></html>
